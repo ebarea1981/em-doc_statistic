@@ -1,0 +1,161 @@
+<h2
+id="escenario-con-solo-dos-individuos-sano-y-enfermo-y-múltiples-posiciones-comunes-en-el-adn.">Escenario
+con solo dos individuos (sano y enfermo) y múltiples posiciones comunes
+en el ADN.</h2>
+<p>En lugar de modelar grupos con variabilidad entre individuos,
+compararamos las distribuciones de metilación entre los dos individuos a
+lo largo de esas posiciones. Esto requiere distribuciones que puedan
+capturar las características de los datos en cada posición y
+herramientas estadísticas para detectar diferencias. Te proporcionaré
+una explicación detallada sobre las distribuciones adecuadas, cómo usar
+momentos para describirlas, y cómo analizar las diferencias, con
+ejemplos prácticos y visualizaciones.</p>
+<hr />
+<h3 id="contexto-y-características-de-los-datos">1. Contexto y
+características de los datos</h3>
+<ul>
+<li><strong>Datos</strong>: Tienes niveles de metilación (proporciones
+entre 0 y 1) en varias posiciones comunes para dos individuos: sano (S)
+y enfermo (E). Por ejemplo, 50 posiciones con lecturas ( n ) (digamos (
+n = 100 ) por posición).</li>
+<li><strong>Objetivo</strong>: Describir las distribuciones de
+metilación por posición y detectar diferencias entre S y E.</li>
+<li><strong>Desafíos</strong>:
+<ul>
+<li>Con solo dos individuos, no hay variabilidad interindividual dentro
+de cada “grupo”, pero sí variabilidad entre posiciones.</li>
+<li>Los datos pueden mostrar sobre-dispersión debido a ruido biológico o
+técnico.</li>
+<li>Las proporciones sugieren distribuciones acotadas entre 0 y 1.</li>
+</ul></li>
+</ul>
+<hr />
+<h3 id="distribuciones-adecuadas">2. Distribuciones adecuadas</h3>
+<h4 id="distribución-binomial">Distribución Binomial</h4>
+<ul>
+<li><strong>Descripción</strong>: Modela el número de sitios metilados
+(( y )) en ( n ) lecturas como éxitos independientes con probabilidad (
+p ).</li>
+<li><strong>Función</strong>: ( P(Y = y | n, p) = p^y (1 - p)^{n - y}
+)</li>
+<li><strong>Media</strong>: ( E[Y] = n p )</li>
+<li><strong>Varianza</strong>: ( Var(Y) = n p (1 - p) )</li>
+<li><strong>Aplicación</strong>: Útil si asumes que ( p ) es constante
+por posición, pero subestima la variabilidad en datos reales de
+metilación.</li>
+</ul>
+<h4 id="distribución-beta">Distribución Beta</h4>
+<ul>
+<li><strong>Descripción</strong>: Modela proporciones o probabilidades
+directamente (valores entre 0 y 1) con flexibilidad para diferentes
+formas.</li>
+<li><strong>Función de densidad</strong>: ( f(p | , ) = ), ( 0 p )</li>
+<li><strong>Media</strong>: ( E[p] = )</li>
+<li><strong>Varianza</strong>: ( Var(p) = )</li>
+<li><strong>Aplicación</strong>: Describe la distribución de ( p )
+(proporción de metilación) por posición, capturando variabilidad entre
+posiciones.</li>
+</ul>
+<h4 id="distribución-beta-binomial-extensión">Distribución Beta-Binomial
+(extensión)</h4>
+<ul>
+<li><strong>Descripción</strong>: Combina Binomial y Beta, permitiendo
+que ( p ) varíe por posición según una Beta, ideal para
+sobre-dispersión.</li>
+<li><strong>Función</strong>: ( P(Y = y | n, , ) = )</li>
+<li><strong>Media</strong>: ( E[Y] = n )</li>
+<li><strong>Varianza</strong>: ( Var(Y) = n )</li>
+<li><strong>Aplicación</strong>: Modela el número de sitios metilados
+por posición, considerando variabilidad en ( p ) entre posiciones.</li>
+</ul>
+<h4 id="elección-recomendada">Elección recomendada</h4>
+<p>Dado que tienes múltiples posiciones y solo dos individuos, la
+<strong>distribución Beta</strong> es adecuada para modelar las
+proporciones de metilación (( p )) por posición para cada individuo.
+Luego, puedes usar la <strong>Beta-Binomial</strong> para modelar los
+conteos (( y )) si deseas analizar la variabilidad dentro de cada
+posición (basada en ( n ) lecturas). Compararás los parámetros (( ), (
+)) entre S y E para detectar diferencias.</p>
+<hr />
+<h3 id="uso-de-momentos-para-describir-las-distribuciones">3. Uso de
+momentos para describir las distribuciones</h3>
+<p>Los momentos te ayudan a resumir y comparar las distribuciones de
+metilación: - <strong>Primer momento (media)</strong>: ( E[p] = ).
+Indica el nivel promedio de metilación por posición. - <strong>Segundo
+momento central (varianza)</strong>: ( Var(p) = ). Mide la dispersión de
+( p ) entre posiciones. - <strong>Tercer momento central
+(asimetría)</strong>: Relacionado con ( ). Indica si la distribución de
+( p ) está sesgada (e.g., más cerca de 0 o 1). - <strong>Cuarto momento
+central (curtosis)</strong>: Refleja la “pesadez” de las colas, útil
+para detectar valores extremos de metilación.</p>
+<p>Comparar estos momentos entre S y E por posición te permitirá
+identificar diferencias en nivel, dispersión o forma.</p>
+<hr />
+<h3 id="ejemplos-prácticos">4. Ejemplos prácticos</h3>
+<h4 id="datos-simulados">Datos simulados</h4>
+<p>Supongamos 5 posiciones comunes con ( n = 100 ) lecturas por
+posición. Los conteos de sitios metilados son: - <strong>Sano
+(S)</strong>: [12, 15, 10, 20, 8] - <strong>Enfermo (E)</strong>: [25,
+28, 22, 30, 15] Proporciones: ( p_S = [0.12, 0.15, 0.10, 0.20, 0.08] ),
+( p_E = [0.25, 0.28, 0.22, 0.30, 0.15] ).</p>
+<h4 id="ejemplo-1-ajuste-de-la-distribución-beta-por-posición">Ejemplo
+1: Ajuste de la distribución Beta por posición</h4>
+<ul>
+<li><strong>Posición 1</strong>:
+<ul>
+<li>( p_S = 0.12 ), ( p_E = 0.25 ).</li>
+<li>Ajustamos una Beta usando el método de momentos:
+<ul>
+<li>Para S: Media = 0.12, varianza aproximada (basada en datos
+simulados) ≈ 0.001. Resolviendo ( = 0.12 ) y ( ), estimamos ( ), (
+).</li>
+<li>Para E: Media = 0.25, varianza ≈ 0.0015, estimamos ( ), ( ).</li>
+</ul></li>
+<li>Momentos:
+<ul>
+<li>S: Media = 0.12, Varianza ≈ 0.003, Asimetría positiva (sesgo hacia
+0).</li>
+<li>E: Media = 0.25, Varianza ≈ 0.004, Asimetría menos pronunciada.</li>
+</ul></li>
+</ul></li>
+<li><strong>Gráfico Beta para Posición 1</strong>: <img
+src="chart_beta_pos1.png" title="chart_beta_pos1" alt="alt text" /> Este
+gráfico muestra que E tiene una distribución desplazada hacia
+proporciones más altas, con mayor varianza.</li>
+</ul>
+<h4 id="ejemplo-2-ajuste-de-la-beta-binomial-por-posición">Ejemplo 2:
+Ajuste de la Beta-Binomial por posición</h4>
+<ul>
+<li><strong>Posición 1</strong> (usando ( n = 100 )):
+<ul>
+<li>S: ( y = 12 ), ajustamos ( ), ( ).</li>
+<li>E: ( y = 25 ), ajustamos ( ), ( ).</li>
+<li>Gráfico Beta-Binomial: <img src="chart_betabinomial_pos1.png"
+title="chart_betabinomial_pos1" alt="alt text" /></li>
+<li>Observación: La Beta-Binomial de E está desplazada hacia valores más
+altos (alrededor de 25), reflejando mayor metilación.</li>
+</ul></li>
+</ul>
+<h4 id="ejemplo-3-comparación-entre-posiciones">Ejemplo 3: Comparación
+entre posiciones</h4>
+<ul>
+<li>Calcula los momentos por posición para S y E (e.g., media y varianza
+de ( p )).</li>
+<li>Usa una prueba estadística (e.g., test de Kolmogorov-Smirnov o
+diferencia en medias de Beta) para cada posición.</li>
+<li>Resultado esperado: Posiciones con diferencias significativas en ( )
+y ( ) indican cambios epigenéticos asociados a la enfermedad.</li>
+</ul>
+<hr />
+<h3 id="conclusiones">Conclusiones</h3>
+<ul>
+<li><strong>Análisis por posición</strong>: Con solo dos individuos,
+puedes mapear un “perfil de metilación” y detectar posiciones
+diferencialmente metiladas.</li>
+<li><strong>Visualización avanzada</strong>: Usa mi canvas para trazar
+gráficos Beta-Binomial para todas las posiciones, coloreando las
+diferencias significativas.</li>
+<li><strong>Siguiente paso</strong>: Si tienes datos reales, ajusta ( )
+y ( ) con software (e.g., R con <code>fitdistrplus</code>) y realiza
+pruebas estadísticas.</li>
+</ul>
